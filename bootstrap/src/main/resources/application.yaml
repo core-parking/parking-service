@@ -1,3 +1,15 @@
 spring:
   application:
     name: parking-service
+
+# Los secretos llegan por variables de entorno y no tienen valor por defecto.
+# Cómo generarlos: docs/autenticacion.md
+parking:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: parking-service
+      ttl: 30m
+    operator:
+      username: ${OPERATOR_USERNAME:operador}
+      password-hash: ${OPERATOR_PASSWORD_HASH}
