@@ -1,0 +1,10 @@
+# Valores solo para tests. Al estar en config/, se combinan con el application.yaml
+# principal y tienen prioridad. En src/test/resources/ lo sustituirían por completo.
+parking:
+  security:
+    jwt:
+      secret: Y2xhdmUtc29sby1wYXJhLXRlc3RzLW5vLXVzYXItZW4tcmVhbA==
+    operator:
+      username: operador
+      # Hash BCrypt de "clave-de-test"
+      password-hash: '$2y$04$CWALgrMQu.421hJyZ5KiPu4XuenqIUwWkiGeM9gd7Or4WJgDVJN3q'
