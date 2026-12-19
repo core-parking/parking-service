@@ -3,6 +3,8 @@ package es.parkingmanager.parking.infrastructure.security
 import es.parkingmanager.parking.application.auth.AuthenticatedOperator
 import es.parkingmanager.parking.application.auth.port.output.CredentialsVerifier
 import org.springframework.security.authentication.AuthenticationManager
+import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.stereotype.Component
 
 /** Implementa [CredentialsVerifier] con Spring Security. */
@@ -12,15 +14,19 @@ class SpringCredentialsVerifier(
 ) : CredentialsVerifier {
 
     /**
-     * Pasos:
-     * 1. Crear la petición con `UsernamePasswordAuthenticationToken.unauthenticated(...)`.
-     * 2. Pasarla a `authenticationManager.authenticate(...)`, que busca el usuario y compara el hash.
-     *    No hay que comparar contraseñas a mano.
-     * 3. Si va bien, devolver un [AuthenticatedOperator] con el `name` del resultado.
-     * 4. Si lanza `BadCredentialsException`, devolver `null`. También la lanza si el usuario no
-     *    existe. No hay que capturar `Exception`: ocultaría fallos internos como si fueran
-     *    contraseñas incorrectas.
+     * Verifica las credenciales mediante Spring Security.
+     *
+     * Devuelve el operador autenticado o null
      */
     override fun verify(username: String, password: String): AuthenticatedOperator? =
-        TODO("TODO 2: comprobar las credenciales con AuthenticationManager")
+        try {
+            val authRequest =
+                UsernamePasswordAuthenticationToken.unauthenticated(username, password)
+            val auth = authenticationManager.authenticate(authRequest)
+            AuthenticatedOperator(auth.name)
+
+        } catch (_: BadCredentialsException) {
+            null
+        }
+
 }

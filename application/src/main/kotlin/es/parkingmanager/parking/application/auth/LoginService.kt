@@ -6,8 +6,8 @@ import es.parkingmanager.parking.application.auth.port.output.CredentialsVerifie
 import es.parkingmanager.parking.application.auth.port.output.TokenIssuer
 
 /**
- * Coordina el login. No lleva `@Service` porque este módulo no depende de Spring:
- * el bean se crea en `AuthConfiguration`, en el módulo `bootstrap`.
+ * Coordina el login. No lleva `@Service` porque este módulo no depende de Spring: el bean se crea
+ * en `AuthConfiguration`, en el módulo `bootstrap`.
  */
 class LoginService(
     private val credentialsVerifier: CredentialsVerifier,
@@ -15,13 +15,14 @@ class LoginService(
 ) : LoginUseCase {
 
     /**
-     * Pasos:
-     * 1. Comprobar las credenciales con [credentialsVerifier].
-     * 2. Si devuelve `null`, lanzar [InvalidCredentialsException] sin llegar a emitir un token.
-     * 3. Si devuelve un operador, emitir su token con [tokenIssuer] y devolverlo.
+     * Genera un token para el operador autenticado.
      *
-     * Comprobación: `LoginServiceTest`.
+     * @return [AccessToken] con el token y su fecha de expiración.
+     * @throws InvalidCredentialsException si las credenciales son incorrectas.
      */
     override fun login(command: LoginCommand): AccessToken =
-        TODO("TODO 1: coordinar la comprobación de credenciales y la emisión del token")
+        tokenIssuer.issue(
+            credentialsVerifier.verify(command.username, command.password)
+                ?: throw InvalidCredentialsException(),
+        )
 }

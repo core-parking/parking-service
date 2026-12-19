@@ -3,9 +3,13 @@ package es.parkingmanager.parking.infrastructure.security
 import es.parkingmanager.parking.application.auth.AccessToken
 import es.parkingmanager.parking.application.auth.AuthenticatedOperator
 import es.parkingmanager.parking.application.auth.port.output.TokenIssuer
-import org.springframework.security.oauth2.jwt.JwtEncoder
-import org.springframework.stereotype.Component
 import java.time.Clock
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm
+import org.springframework.security.oauth2.jwt.JwsHeader
+import org.springframework.security.oauth2.jwt.JwtClaimsSet
+import org.springframework.security.oauth2.jwt.JwtEncoder
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters
+import org.springframework.stereotype.Component
 
 /** Implementa [TokenIssuer] con un JWT firmado. */
 @Component
@@ -16,15 +20,20 @@ class JwtTokenIssuer(
 ) : TokenIssuer {
 
     /**
-     * Pasos:
-     * 1. Obtener el instante actual con `clock.instant()` y sumarle `properties.jwt.ttl`.
-     * 2. Crear los claims con `JwtClaimsSet.builder()`: `issuer`, `subject` (el usuario),
-     *    `issuedAt` y `expiresAt`. Nada de datos sensibles: un JWT va firmado, no cifrado.
-     * 3. Crear la cabecera con `JwsHeader.with(MacAlgorithm.HS256).build()`. Si se omite, el
-     *    encoder usa RS256 y falla, porque la clave es simétrica.
-     * 4. Firmar con `jwtEncoder.encode(JwtEncoderParameters.from(cabecera, claims))`.
-     * 5. Devolver un [AccessToken] con `tokenValue` y la fecha de expiración.
+     * Genera un JWT firmado mediante HS256 para el operador autenticado.
      */
-    override fun issue(operator: AuthenticatedOperator): AccessToken =
-        TODO("TODO 3: generar y firmar el JWT")
+    override fun issue(operator: AuthenticatedOperator): AccessToken {
+        val issued = clock.instant()
+        val expired = issued.plus(properties.jwt.ttl)
+        val claims =
+            JwtClaimsSet.builder()
+                .issuer(properties.jwt.issuer)
+                .subject(operator.username)
+                .issuedAt(issued)
+                .expiresAt(expired)
+                .build()
+        val headers = JwsHeader.with(MacAlgorithm.HS256).build()
+        val jwt = jwtEncoder.encode(JwtEncoderParameters.from(headers, claims))
+        return AccessToken(jwt.tokenValue, expired)
+    }
 }
